@@ -7,7 +7,7 @@
 <meta name="description" content="GTA 6 em português: segredos, carros raros e dicas testadas no jogo. Vídeos no YouTube e no TikTok.">
 <meta property="og:title" content="Azor - Getearia">
 <meta property="og:description" content="GTA 6 em português: segredos, carros raros e dicas testadas no jogo.">
-<meta property="og:image" content="https://getearia.github.io/img/avatar-512.jpg">
+<meta property="og:image" content="https://bio.getearia.com.br/img/avatar-512.jpg">
 <meta name="theme-color" content="#120c20">
 <link rel="icon" href="img/avatar.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -131,13 +131,14 @@
 // (fixados à mão com o adicionar.py).
 // Links do YouTube (25/11): abrem direto no toque, sem página no meio que redireciona sozinha (regra de spam da Meta).
 //   Android: intent:// com o pacote do YouTube (abre o app; sem app, o site). Computador: youtube.com.
-//   iPhone: a página getearia.github.io/yt, que mostra o botão "Abrir no YouTube" (o youtube:// sem app não faz nada,
+//   iPhone: a página bio.getearia.com.br/yt, que mostra o botão "Abrir no YouTube" (o youtube:// sem app não faz nada,
 //   então o iPhone precisa do botão "Abrir no navegador" de reserva que essa página tem).
 (function () {
   var ua = navigator.userAgent;
   var android = /Android/i.test(ua);
   var iphone = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && /mobile/i.test(ua));
-  var APP = 'https://getearia.github.io/yt/';
+  var APP = 'https://bio.getearia.com.br/yt/';
+  var APP_VELHO = 'https://getearia.github.io/yt/'; // endereço até 09/12/2026 (o GitHub redireciona para o novo)
   var TT = 'https://www.tiktok.com/@getearia';
   // busca = '?v=ID' (vídeo), '?s=ID' (Short) ou '?c=@canal'
   function youtube(busca) {
@@ -185,8 +186,10 @@
       if (x.imagem) mini.style.backgroundImage = 'url("' + x.imagem + '")';
       var texto = el('span', '', [el('small', '', [x.etiqueta || 'Assista']), el('b', '', [x.titulo || x.url])]);
       var a = el('a', 'destaque', [mini, texto]);
-      // destaque do YouTube fixado pelo adicionar.py vem como getearia.github.io/yt/?v=ID: abre direto, igual aos vídeos
-      a.href = x.url.indexOf(APP) === 0 ? youtube(x.url.slice(APP.length)) : x.url;
+      // destaque do YouTube fixado pelo adicionar.py vem como bio.getearia.com.br/yt/?v=ID (ou o velho getearia.github.io/yt):
+      // abre direto, igual aos vídeos
+      a.href = x.url.indexOf(APP) === 0 ? youtube(x.url.slice(APP.length)) :
+               x.url.indexOf(APP_VELHO) === 0 ? youtube(x.url.slice(APP_VELHO.length)) : x.url;
       caixa.appendChild(a);
     });
     document.getElementById('sec-destaques').classList.remove('escondido');
