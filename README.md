@@ -8,6 +8,7 @@ O que ela mostra:
 - o vídeo novo, os Shorts recentes e mais vídeos do canal (`videos.json`).
 
 O `videos.json` se atualiza sozinho: a cada 30 min, o GitHub lê o feed do canal (`atualizar.py`, rodado pelo `.github/workflows/publicar.yml`) e republica a página quando aparece vídeo novo.
+Na prática o GitHub roda essa checagem só 2-3 vezes por dia; por isso, desde 09/12/2026, a página também pergunta os vídeos ao serviço `bio-feed` da Cloudflare (pasta `ferramentas/bio-feed`) quando abre, e o vídeo novo aparece em até ~10 min. Se o serviço falhar, fica o `videos.json`.
 
 Os links de vídeo passam pela página https://bio.getearia.com.br/yt/, que abre o app do YouTube em vez do navegador do Instagram.
 
