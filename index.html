@@ -195,25 +195,44 @@
     document.getElementById('sec-destaques').classList.remove('escondido');
   });
 
+  // Vídeos: primeiro o videos.json (o GitHub atualiza, mas só 2-3 vezes por dia, e guarda até 20 longos); depois o
+  // serviço bio-feed da Cloudflare (ferramentas/bio-feed), que lê o feed do canal na hora: vídeo novo aparece em minutos.
+  // Se o serviço falhar ou demorar, fica o que veio do videos.json.
+  var FEED = 'https://getearia-bio-feed.getearia-site.workers.dev/';
+  var mostrados = '';
+  function mostrar(vs) {
+    var vistos = {}, longos = vs.filter(function (v) {
+      if (v.tipo !== 'video' || vistos[v.id]) return false;
+      return (vistos[v.id] = true);
+    }).sort(function (a, b) { return String(b.publicado || '').localeCompare(String(a.publicado || '')); });
+    var chave = longos.slice(0, 9).map(function (v) { return v.id + v.titulo; }).join('|');
+    if (!longos.length || chave === mostrados) return;
+    mostrados = chave;
+    var n = longos[0], a = document.getElementById('novo');
+    a.href = linkApp(n);
+    a.querySelector('.capa').style.backgroundImage = capa(n.id);
+    a.querySelector('b').textContent = limpo(n.titulo);
+    document.getElementById('sec-novo').classList.remove('escondido');
+    var cl = document.getElementById('videos');
+    cl.textContent = '';
+    longos.slice(1, 9).forEach(function (v) {
+      var c = el('span', 'capa'); c.style.backgroundImage = capa(v.id);
+      var a = el('a', 'item', [c, el('b', '', [limpo(v.titulo)])]); a.href = linkApp(v);
+      cl.appendChild(a);
+    });
+    document.getElementById('sec-videos').classList.toggle('escondido', longos.length < 2);
+  }
+
   json('videos.json').then(function (d) {
-    var vs = (d && d.videos) || [];
-    var longos = vs.filter(function (v) { return v.tipo === 'video'; });
-    if (longos.length) {
-      var n = longos[0], a = document.getElementById('novo');
-      a.href = linkApp(n);
-      a.querySelector('.capa').style.backgroundImage = capa(n.id);
-      a.querySelector('b').textContent = limpo(n.titulo);
-      document.getElementById('sec-novo').classList.remove('escondido');
-    }
-    if (longos.length > 1) {
-      var cl = document.getElementById('videos');
-      longos.slice(1, 9).forEach(function (v) {
-        var c = el('span', 'capa'); c.style.backgroundImage = capa(v.id);
-        var a = el('a', 'item', [c, el('b', '', [limpo(v.titulo)])]); a.href = linkApp(v);
-        cl.appendChild(a);
-      });
-      document.getElementById('sec-videos').classList.remove('escondido');
-    }
+    var guardados = (d && d.videos) || [];
+    mostrar(guardados);
+    var pedido = fetch(FEED, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    var limite = new Promise(function (ok) { setTimeout(function () { ok(null); }, 6000); });
+    Promise.race([pedido, limite]).then(function (f) {
+      var novos = (f && f.videos) || [];
+      // os do feed vêm primeiro: título corrigido no YouTube vale mais que o guardado
+      if (novos.length) mostrar(novos.concat(guardados));
+    });
   });
 })();
 </script>
